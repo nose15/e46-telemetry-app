@@ -1,0 +1,90 @@
+CREATE TABLE recording (
+  uuid TEXT NOT NULL PRIMARY KEY CHECK (length(uuid) = 36),
+  start_date INTEGER NOT NULL,
+  end_date INTEGER CHECK (end_date IS NULL OR end_date >= start_date),
+  datapoint_count INTEGER NOT NULL DEFAULT 0 CHECK (datapoint_count >= 0),
+  duration INTEGER GENERATED ALWAYS AS (
+    CASE
+      WHEN end_date IS NULL THEN NULL
+      ELSE end_date - start_date
+    END
+  ) VIRTUAL
+);
+
+CREATE UNIQUE INDEX recording_one_open
+  ON recording((1)) WHERE end_date IS NULL;
+
+CREATE TABLE datapoint (
+  id INTEGER PRIMARY KEY,
+  timestamp INTEGER NOT NULL,
+  temperature INTEGER NOT NULL CHECK (temperature BETWEEN 0 AND 255),
+  recording_id TEXT NOT NULL REFERENCES recording(uuid) ON DELETE CASCADE
+);
+
+CREATE INDEX datapoint_by_recording_time
+  ON datapoint(recording_id, timestamp, id);
+
+CREATE TRIGGER datapoint_count_insert
+AFTER INSERT ON datapoint
+BEGIN
+  UPDATE recording
+  SET datapoint_count = datapoint_count + 1
+  WHERE uuid = NEW.recording_id;
+END;
+
+CREATE TRIGGER datapoint_recording_open
+BEFORE INSERT ON datapoint
+WHEN (
+  SELECT end_date FROM recording WHERE uuid = NEW.recording_id
+) IS NOT NULL
+BEGIN
+  SELECT RAISE(ABORT, 'recording is closed');
+END;
+
+openRecording:
+INSERT INTO recording (uuid, start_date, datapoint_count)
+VALUES (:uuid, :start_date, 0);
+
+closeRecording:
+UPDATE recording
+SET end_date = :end_date
+WHERE uuid = :uuid AND end_date IS NULL;
+
+closeAbandoned:
+UPDATE recording
+SET end_date = MAX(
+  start_date,
+  COALESCE(
+    (SELECT MAX(timestamp) FROM datapoint WHERE recording_id = recording.uuid),
+    start_date
+  )
+)
+WHERE end_date IS NULL;
+
+deleteRecording:
+DELETE FROM recording WHERE uuid = :uuid;
+
+allRecordings:
+SELECT * FROM recording
+ORDER BY start_date DESC, uuid;
+
+pastRecordings:
+SELECT * FROM recording
+WHERE end_date IS NOT NULL
+ORDER BY start_date DESC, uuid;
+
+recordingByUuid:
+SELECT * FROM recording WHERE uuid = :uuid;
+
+samplesOfRecording:
+SELECT * FROM datapoint
+WHERE recording_id = :recording_id
+ORDER BY timestamp, id;
+
+newestTimestamp:
+SELECT MAX(timestamp) AS newest FROM datapoint WHERE recording_id = :recording_id;
+
+samplesInRange:
+SELECT * FROM datapoint
+WHERE timestamp >= :start AND timestamp < :end
+ORDER BY timestamp, id;
