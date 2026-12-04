@@ -1,5 +1,7 @@
 # Temperature store
 
+> Polish version: [../pl/temperature-store.md](../pl/temperature-store.md)
+
 The app keeps one temperature store for the whole process. It listens to every `Item` on the GATT item stream. Each sample updates the current temperature and is written into a fixed-size list. That list is the series the home chart reads, and it updates on every sample. The chart paints a two-minute window of it, specified in [temperature-dashboard.md](temperature-dashboard.md). While recording is on, the store also holds those samples until the flush interval and inserts them into the recordings file. Widgets read the store. They do not read the GATT client.
 
 Recording is a toggle, and it starts off. While it is off, the store still updates the current temperature and appends to the list, and it inserts nothing into SQLite. Turning recording on inserts a new recording, specified in [local-database.md](local-database.md). Turning it off closes that recording. The next on inserts a different recording. The toggle is the dashboard's recording button, specified in [temperature-dashboard.md](temperature-dashboard.md). A past recording is drawn by the screen in [recording-history.md](recording-history.md).

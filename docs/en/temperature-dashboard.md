@@ -1,5 +1,7 @@
 # Temperature dashboard
 
+> Polish version: [../pl/temperature-dashboard.md](../pl/temperature-dashboard.md)
+
 The dashboard is the body of the home in the main tree. It stays mounted for the life of `MainApp`. It shows the current temperature as a large sign, the recent history as a straight line chart, and a recording button that toggles recording.
 
 The history is a `TemperatureSeries` from `temperatureSeriesProvider`, specified in [temperature-store.md](temperature-store.md). The sign is `currentTemperatureProvider` from that same store. The dashboard does not watch the GATT client. The home chart is the store's fixed-size sample list, and both the sign and the chart move on each sample from that client. Past recordings are a separate route, specified in [recording-history.md](recording-history.md).

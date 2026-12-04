@@ -1,5 +1,7 @@
 # Local database
 
+> Polish version: [../pl/local-database.md](../pl/local-database.md)
+
 The app keeps one SQLite file on the device. A **recording** is one captured session. A **datapoint** is one temperature sample that belongs to that recording. The file is the record of those sessions. The temperature store, specified in [temperature-store.md](temperature-store.md), is the only reader and the only writer. Widgets talk to the store. The GATT client does not open the file. This document is the schema.
 
 This is the only database. The store also keeps a fixed-size list of the latest samples in memory, and the home chart draws that list. The list is not a table in this file. On disk, SQLite gets the shape it is built for: append-only inserts, an integer rowid, a normal index for the read order, and foreign keys. Rows are not overwritten in place to recycle space.

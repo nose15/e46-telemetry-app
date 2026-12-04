@@ -1,10 +1,12 @@
-# Diagramy klas aplikacji mobilnej
+# Class diagrams of the mobile application
 
-Źródło: kod w `lib/`. Diagramy w składni [Mermaid](https://mermaid.js.org/syntax/classDiagram.html).
+> Polish version: [../pl/diagramy-klas.md](../pl/diagramy-klas.md)
 
-## 1. Architektura aplikacji
+Source: the code in `lib/`. Diagrams use [Mermaid](https://mermaid.js.org/syntax/classDiagram.html) syntax.
 
-Warstwy BLE (GATT), magazyn danych oraz lokalna baza SQLite. Warstwa prezentacji czyta wyłącznie `TemperatureStore` (wymaganie N9).
+## 1. Application architecture
+
+The BLE (GATT) layer, the data store and the local SQLite database. The presentation layer reads only `TemperatureStore` (requirement N9).
 
 ```mermaid
 classDiagram
@@ -134,41 +136,41 @@ classDiagram
   }
 
   GattClient --> GattConfig : config
-  GattClient ..> Item : emituje
-  GattClient ..> GattConfigException : błędy
-  GattClient ..> GattDisconnectedException : błędy
+  GattClient ..> Item : emits
+  GattClient ..> GattConfigException : errors
+  GattClient ..> GattDisconnectedException : errors
   GattConnector --> GattClient : client
   GattConnector --> GattConfig : config
 
   TemperatureStore --> TemperatureStoreConfig : config
-  TemperatureStore ..> Item : konsumuje Stream
-  TemperatureStore --> RecordingsDatabase : zapis / odczyt
-  TemperatureStore ..> RecordingStatus : emituje
-  TemperatureStore ..> RecordingSummary : lista sesji
-  TemperatureStore ..> SeriesQuery : zapytanie
-  TemperatureStore ..> TemperatureSeries : wynik watch
+  TemperatureStore ..> Item : consumes Stream
+  TemperatureStore --> RecordingsDatabase : write / read
+  TemperatureStore ..> RecordingStatus : emits
+  TemperatureStore ..> RecordingSummary : session list
+  TemperatureStore ..> SeriesQuery : query
+  TemperatureStore ..> TemperatureSeries : watch result
   TemperatureSeries *-- TemperaturePoint : points
 
-  RecordingsDatabase ..> RecordingData : wiersze recording
-  RecordingsDatabase ..> DatapointData : wiersze datapoint
+  RecordingsDatabase ..> RecordingData : recording rows
+  RecordingsDatabase ..> DatapointData : datapoint rows
   DatapointData --> RecordingData : recordingId
 ```
 
-### Zależności między warstwami
+### Dependencies between layers
 
-| Warstwa | Pakiet | Odpowiedzialność |
+| Layer | Package | Responsibility |
 | --- | --- | --- |
-| BLE | `lib/gatt/` | Skan, połączenie GATT, strumień `Item` |
-| Magazyn | `lib/store/` | Bufor na żywo, rejestracja, LTTB, API dla UI |
-| Baza | `lib/db/` | SQLite (Drift): sesje i próbki |
+| BLE | `lib/gatt/` | Scan, GATT connection, `Item` stream |
+| Store | `lib/store/` | Live buffer, recording, LTTB, API for the UI |
+| Database | `lib/db/` | SQLite (Drift): sessions and samples |
 
-Providerzy Riverpod (`gatt/*providers.dart`, `store/providers.dart`) wiążą `GattConnector` i `TemperatureStore` z zakresem `ProviderScope` w `main.dart`, poza cyklem życia pojedynczego ekranu (N2).
+The Riverpod providers (`gatt/*providers.dart`, `store/providers.dart`) bind `GattConnector` and `TemperatureStore` to the `ProviderScope` in `main.dart`, outside the lifecycle of any single screen (N2).
 
 ---
 
-## 2. UI aplikacji
+## 2. Application UI
 
-Widżety prezentacji oraz ich zależności od providerów magazynu. Nawigacja: pulpit → lista rejestracji → wykres wybranej sesji.
+The presentation widgets and their dependencies on the store providers. Navigation: dashboard → list of recordings → chart of the selected session.
 
 ```mermaid
 classDiagram
@@ -234,7 +236,7 @@ classDiagram
   TemperatureDashboard *-- RecordingButton
   TemperatureDashboard ..> RecordingHistoryScreen : Navigator.push
 
-  RecordingHistoryScreen ..> RecordingSummary : lista
+  RecordingHistoryScreen ..> RecordingSummary : list
   RecordingHistoryScreen ..> RecordingChartScreen : Navigator.push
   RecordingChartScreen --> RecordingSummary : summary
   RecordingChartScreen *-- TemperatureChart : query.recording
@@ -248,12 +250,12 @@ classDiagram
   MainApp ..> TemperatureStore : watch (keepalive)
 ```
 
-### Ekrany i nawigacja
+### Screens and navigation
 
-| Ekran | Klasa | Dane z magazynu |
+| Screen | Class | Data from the store |
 | --- | --- | --- |
-| Pulpit | `TemperatureDashboard` | temperatura, seria na żywo, stan rejestracji |
-| Lista rejestracji | `RecordingHistoryScreen` | `List<RecordingSummary>` |
-| Wykres sesji | `RecordingChartScreen` | `TemperatureSeries` dla `SeriesQuery.recording` |
+| Dashboard | `TemperatureDashboard` | temperature, live series, recording state |
+| List of recordings | `RecordingHistoryScreen` | `List<RecordingSummary>` |
+| Session chart | `RecordingChartScreen` | `TemperatureSeries` for `SeriesQuery.recording` |
 
-`TemperatureChart` jest współdzielony: na pulpicie z `SeriesQuery.latest()`, w historii z `SeriesQuery.recording(uuid)`.
+`TemperatureChart` is shared: on the dashboard it uses `SeriesQuery.latest()`, in the history it uses `SeriesQuery.recording(uuid)`.

@@ -1,5 +1,7 @@
 # GATT client
 
+> Polish version: [../pl/gatt-client.md](../pl/gatt-client.md)
+
 The app keeps one GATT client for the whole process. It connects to a single BLE peripheral, reads a configured characteristic, and pushes each parsed value to a broadcast `Stream<Item>`. The temperature store is the listener. Screens read the store, and they do not own the connection.
 
 ## Libraries

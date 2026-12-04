@@ -1,5 +1,7 @@
 # Recording history
 
+> Polish version: [../pl/recording-history.md](../pl/recording-history.md)
+
 The recording history is a route pushed from the dashboard's history button. It lists past recordings and, when the user picks one, draws that recording on the temperature chart.
 
 A past recording is a row whose `end_date` is set. The open recording stays on the dashboard chart. The list and the chart read the temperature store, specified in [temperature-store.md](temperature-store.md). The chart widget is `TemperatureChart`, specified in [temperature-dashboard.md](temperature-dashboard.md). The rows are the schema in [local-database.md](local-database.md).
