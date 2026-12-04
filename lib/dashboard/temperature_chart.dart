@@ -28,11 +28,6 @@ class TemperatureChart extends ConsumerStatefulWidget {
   @override
   ConsumerState<TemperatureChart> createState() => _TemperatureChartState();
 
-  /// The [LineChartData] for a non-empty [series].
-  ///
-  /// With [heldUntil], the line holds each value until the next sample, slopes
-  /// to it, and holds the last value up to [heldUntil]. The visible domain is
-  /// then [liveWindow] wide and ends at [viewEnd], or at [heldUntil].
   static LineChartData buildChartData(
     TemperatureSeries series,
     ColorScheme colors, {
@@ -148,7 +143,6 @@ class TemperatureChart extends ConsumerStatefulWidget {
     );
   }
 
-  /// Spots in time order, with [FlSpot.nullSpot] where the line breaks.
   static List<FlSpot> spotsFor(TemperatureSeries series) {
     final spots = <FlSpot>[];
     for (var i = 0; i < series.points.length; i++) {
@@ -170,7 +164,6 @@ class TemperatureChart extends ConsumerStatefulWidget {
     return spots;
   }
 
-  /// The x of every spot that has no neighbor inside its segment.
   static Set<double> isolatedSpots(List<FlSpot> spots) {
     final isolated = <double>{};
     for (var i = 0; i < spots.length; i++) {
@@ -182,9 +175,6 @@ class TemperatureChart extends ConsumerStatefulWidget {
     return isolated;
   }
 
-  /// One unbroken line: each value held flat until one [liveTick] before the
-  /// next sample, a slope to that sample, and the last value held flat up to
-  /// [untilX].
   static List<FlSpot> heldSpotsFor(TemperatureSeries series, double untilX) {
     final spots = <FlSpot>[];
     for (final point in series.points) {
@@ -201,24 +191,21 @@ class TemperatureChart extends ConsumerStatefulWidget {
     return spots;
   }
 
-  /// Local midnight before [x], so bottom labels fall on round local times.
   static double localMidnight(double x) {
     final local = DateTime.fromMillisecondsSinceEpoch(x.round());
-    return DateTime(local.year, local.month, local.day)
-        .millisecondsSinceEpoch
-        .toDouble();
+    return DateTime(
+      local.year,
+      local.month,
+      local.day,
+    ).millisecondsSinceEpoch.toDouble();
   }
 }
 
 class _TemperatureChartState extends ConsumerState<TemperatureChart> {
   Timer? _ticker;
 
-  /// The right edge of the visible window while the user has slid back in
-  /// time. Null while the window follows the current time.
   DateTime? _viewEnd;
 
-  /// Slides the window by [dx] logical pixels of a plot [plotWidth] wide.
-  /// A drag to the right moves back in time.
   void _slide(double dx, double plotWidth, TemperatureSeries series) {
     if (plotWidth <= 0) return;
     final windowMs = TemperatureChart.liveWindow.inMilliseconds;
@@ -264,8 +251,6 @@ class _TemperatureChartState extends ConsumerState<TemperatureChart> {
     }
   }
 
-  /// Fires on the next whole second of the clock, so each tick moves the line
-  /// by exactly one [TemperatureChart.liveTick].
   void _scheduleTick() {
     final tick = TemperatureChart.liveTick.inMilliseconds;
     final now = TemperatureChart.clock().millisecondsSinceEpoch;
@@ -277,7 +262,6 @@ class _TemperatureChartState extends ConsumerState<TemperatureChart> {
     });
   }
 
-  /// The clock rounded down to a whole [TemperatureChart.liveTick].
   DateTime _heldUntil() {
     final tick = TemperatureChart.liveTick.inMilliseconds;
     final now = TemperatureChart.clock().toUtc().millisecondsSinceEpoch;

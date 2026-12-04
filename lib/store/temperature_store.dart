@@ -54,26 +54,28 @@ class TemperatureStore {
 
   bool _disposed = false;
 
-  /// The newest samples from the GATT client, oldest first, at most
-  /// [TemperatureStoreConfig.maxChartPoints].
   List<Item> get samples => List.unmodifiable(_samples);
 
-  /// Items waiting for the next flush.
   List<Item> get pendingBatch => List.unmodifiable(_pending);
 
-  Stream<int?> get currentTemperature =>
-      _replaying(() => _currentTemperature, _samplesChanged.stream.map((_) {
-        return _currentTemperature;
-      }));
+  Stream<int?> get currentTemperature => _replaying(
+    () => _currentTemperature,
+    _samplesChanged.stream.map((_) {
+      return _currentTemperature;
+    }),
+  );
 
   Stream<RecordingStatus> get recording =>
       _replaying(() => _status, _statusChanged.stream);
 
   Stream<TemperatureSeries> watch(SeriesQuery query) {
     if (query.isLatest) {
-      return _replaying(_latestSeries, _samplesChanged.stream.map((_) {
-        return _latestSeries();
-      }));
+      return _replaying(
+        _latestSeries,
+        _samplesChanged.stream.map((_) {
+          return _latestSeries();
+        }),
+      );
     }
     final recordingId = query.recordingId;
     if (recordingId != null) {
@@ -127,7 +129,6 @@ class TemperatureStore {
     _transition = tracked;
   }
 
-  /// Inserts the pending batch into the open recording.
   Future<void> flush() async {
     final inFlight = _flushInFlight;
     if (inFlight != null) {
@@ -247,7 +248,6 @@ class TemperatureStore {
     _statusChanged.add(status);
   }
 
-  /// Runs database calls one at a time, in the order they were started.
   Future<T> _run<T>(Future<T> Function(RecordingsDatabase db) action) {
     final result = _tail.then((_) async => action(await _database));
     _tail = result.then<void>((_) {}, onError: (_) {});
@@ -325,7 +325,6 @@ class TemperatureStore {
   static DateTime _utc(int micros) =>
       DateTime.fromMicrosecondsSinceEpoch(micros, isUtc: true);
 
-  /// Emits [current] on listen, then every value of [changes].
   static Stream<T> _replaying<T>(T Function() current, Stream<T> changes) {
     return Stream.multi((controller) {
       controller.add(current());
@@ -338,7 +337,6 @@ class TemperatureStore {
     });
   }
 
-  /// Runs [query] on listen and again on each event of [refresh].
   static Stream<T> _querying<T>(
     Future<T> Function() query,
     Stream<Object?> refresh,
@@ -363,7 +361,6 @@ class TemperatureStore {
   }
 }
 
-/// A random UUID version 4, lowercase, canonical 8-4-4-4-12.
 String uuidV4() {
   final random = Random.secure();
   final bytes = List<int>.generate(16, (_) => random.nextInt(256));

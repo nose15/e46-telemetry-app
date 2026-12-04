@@ -12,16 +12,12 @@ part 'recordings_database.g.dart';
 class RecordingsDatabase extends _$RecordingsDatabase {
   RecordingsDatabase(super.executor);
 
-  /// Opens `<application support>/recordings.sqlite` with the documented pragmas.
   static Future<RecordingsDatabase> open() async {
     final directory = await getApplicationSupportDirectory();
     final file = File(p.join(directory.path, 'recordings.sqlite'));
-    return RecordingsDatabase(
-      NativeDatabase(file, setup: _setup),
-    );
+    return RecordingsDatabase(NativeDatabase(file, setup: _setup));
   }
 
-  /// An in-memory database with the same schema, for tests.
   factory RecordingsDatabase.memory() {
     return RecordingsDatabase(NativeDatabase.memory(setup: _setup));
   }
@@ -43,24 +39,20 @@ class RecordingsDatabase extends _$RecordingsDatabase {
     },
   );
 
-  /// Inserts one batch of samples in one transaction.
   Future<void> insertDatapoints(
     String recordingId,
     List<({int timestampMicros, int temperatureC})> samples,
   ) {
     return transaction(() async {
       await batch((b) {
-        b.insertAll(
-          datapoint,
-          [
-            for (final sample in samples)
-              DatapointCompanion.insert(
-                timestamp: sample.timestampMicros,
-                temperature: sample.temperatureC,
-                recordingId: recordingId,
-              ),
-          ],
-        );
+        b.insertAll(datapoint, [
+          for (final sample in samples)
+            DatapointCompanion.insert(
+              timestamp: sample.timestampMicros,
+              temperature: sample.temperatureC,
+              recordingId: recordingId,
+            ),
+        ]);
       });
     });
   }

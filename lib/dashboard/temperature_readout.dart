@@ -4,8 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../store/providers.dart';
 import 'chart_format.dart';
 
-/// The current temperature as a large sign, in the error color while
-/// recording.
 class TemperatureReadout extends ConsumerWidget {
   const TemperatureReadout({super.key});
 
@@ -38,7 +36,6 @@ class TemperatureReadout extends ConsumerWidget {
   }
 }
 
-/// Starts recording while it is off and stops it while it is on.
 class RecordingButton extends ConsumerStatefulWidget {
   const RecordingButton({super.key});
 
@@ -60,9 +57,8 @@ class _RecordingButtonState extends ConsumerState<RecordingButton> {
       }
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-          SnackBar(content: Text('$error')),
-        );
+        ScaffoldMessenger.maybeOf(context)
+            ?.showSnackBar(SnackBar(content: Text('$error')));
       }
     } finally {
       if (mounted) setState(() => _busy = false);

@@ -6,8 +6,6 @@ import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'gatt_client.dart';
 import 'gatt_config.dart';
 
-/// Finds the peripheral that advertises the configured service, starts the
-/// [GattClient] on it, and starts again after the link drops.
 class GattConnector {
   GattConnector({required this.client, required this.config});
 

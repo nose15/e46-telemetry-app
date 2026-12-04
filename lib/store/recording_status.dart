@@ -5,7 +5,6 @@ class RecordingStatus {
 
   final bool enabled;
 
-  /// The open recording's uuid. Null while [enabled] is false.
   final String? recordingId;
 }
 

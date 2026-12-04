@@ -1,12 +1,7 @@
 import 'series.dart';
 
-/// Two consecutive points further apart than this start a new segment.
 const gapThreshold = Duration(seconds: 5);
 
-/// Reduces time-ordered [rows] to at most [maxPoints], without drawing a line
-/// across a gap longer than [gapThreshold].
-///
-/// [rows] must be ascending by timestamp and carry `gapBefore == false`.
 ({List<TemperaturePoint> points, bool downsampled}) reduceSegmented(
   List<TemperaturePoint> rows,
   int maxPoints,
@@ -69,8 +64,6 @@ List<List<TemperaturePoint>> _segments(List<TemperaturePoint> rows) {
   return segments;
 }
 
-/// The first and the last segment, then the longest of the others until
-/// [maxPoints] segments are kept. Ties keep the earlier segment.
 List<List<TemperaturePoint>> _keptSegments(
   List<List<TemperaturePoint>> segments,
   int maxPoints,
@@ -88,8 +81,6 @@ List<List<TemperaturePoint>> _keptSegments(
   ];
 }
 
-/// One point per kept segment, then the rest by largest remainder on each
-/// segment's row count, capped at that row count.
 List<int> _budgets(List<List<TemperaturePoint>> kept, int maxPoints) {
   final rows = kept.fold<int>(0, (sum, s) => sum + s.length);
   final spare = maxPoints - kept.length;
@@ -134,8 +125,6 @@ List<int> _budgets(List<List<TemperaturePoint>> kept, int maxPoints) {
   return budgets;
 }
 
-/// Largest-Triangle-Three-Buckets (Steinarsson, 2013) down to [threshold]
-/// points. Keeps the first and the last point.
 List<TemperaturePoint> lttb(List<TemperaturePoint> data, int threshold) {
   if (threshold >= data.length || threshold < 3) {
     return threshold >= data.length ? data : [data.first, data.last];
@@ -171,8 +160,7 @@ List<TemperaturePoint> lttb(List<TemperaturePoint> data, int threshold) {
     var chosen = rangeStart;
     for (var j = rangeStart; j < rangeEnd; j++) {
       final area =
-          ((x(a) - avgX) * (y(j) - y(a)) - (x(a) - x(j)) * (avgY - y(a)))
-              .abs();
+          ((x(a) - avgX) * (y(j) - y(a)) - (x(a) - x(j)) * (avgY - y(a))).abs();
       if (area > maxArea) {
         maxArea = area;
         chosen = j;
