@@ -25,16 +25,18 @@ void main() {
     expect(version.data.values.single, 1);
   });
 
-  test('opening stores the uuid, start, count 0, and null end and duration',
-      () async {
-    await db.openRecording(uuidA, 1000);
-    final r = await row(uuidA);
-    expect(r.uuid, uuidA);
-    expect(r.startDate, 1000);
-    expect(r.datapointCount, 0);
-    expect(r.endDate, isNull);
-    expect(r.duration, isNull);
-  });
+  test(
+    'opening stores the uuid, start, count 0, and null end and duration',
+    () async {
+      await db.openRecording(uuidA, 1000);
+      final r = await row(uuidA);
+      expect(r.uuid, uuidA);
+      expect(r.startDate, 1000);
+      expect(r.datapointCount, 0);
+      expect(r.endDate, isNull);
+      expect(r.duration, isNull);
+    },
+  );
 
   test('a second open recording fails the partial unique index', () async {
     await db.openRecording(uuidA, 1000);
@@ -86,16 +88,19 @@ void main() {
       'are rejected', () async {
     await db.openRecording(uuidA, 0);
     expect(
-      () => db.insertDatapoints(uuidA, [(timestampMicros: 1, temperatureC: 256)]),
+      () =>
+          db.insertDatapoints(uuidA, [(timestampMicros: 1, temperatureC: 256)]),
       throwsA(isA<SqliteException>()),
     );
     expect(
-      () => db.insertDatapoints(uuidB, [(timestampMicros: 1, temperatureC: 20)]),
+      () =>
+          db.insertDatapoints(uuidB, [(timestampMicros: 1, temperatureC: 20)]),
       throwsA(isA<SqliteException>()),
     );
     await db.closeRecording(10, uuidA);
     expect(
-      () => db.insertDatapoints(uuidA, [(timestampMicros: 5, temperatureC: 20)]),
+      () =>
+          db.insertDatapoints(uuidA, [(timestampMicros: 5, temperatureC: 20)]),
       throwsA(isA<SqliteException>()),
     );
     expect((await row(uuidA)).datapointCount, 0);
@@ -113,7 +118,9 @@ void main() {
     final file = File('${dir.path}/recordings.sqlite');
     var fileDb = RecordingsDatabase(NativeDatabase(file));
     await fileDb.openRecording(uuidA, 0);
-    await fileDb.insertDatapoints(uuidA, [(timestampMicros: 1, temperatureC: 20)]);
+    await fileDb.insertDatapoints(uuidA, [
+      (timestampMicros: 1, temperatureC: 20),
+    ]);
     await fileDb.close();
 
     fileDb = RecordingsDatabase(NativeDatabase(file));

@@ -20,7 +20,10 @@ RecordingSummary summary(String uuid, DateTime start, int seconds, int count) =>
 void main() {
   group('formatting', () {
     test('start is local YYYY-MM-DD HH:mm', () {
-      expect(recordingStartLabel(DateTime(2026, 11, 29, 0, 3)), '2026-11-29 00:03');
+      expect(
+        recordingStartLabel(DateTime(2026, 11, 29, 0, 3)),
+        '2026-11-29 00:03',
+      );
     });
 
     test('duration is H:MM:SS with unpadded, unbounded hours', () {
@@ -30,7 +33,10 @@ void main() {
       );
       expect(durationLabel(const Duration(milliseconds: 999)), '0:00:00');
       expect(durationLabel(const Duration(hours: 25, seconds: 7)), '25:00:07');
-      expect(recordingSubtitle(Duration.zero, 12345), '0:00:00 · 12345 samples');
+      expect(
+        recordingSubtitle(Duration.zero, 12345),
+        '0:00:00 · 12345 samples',
+      );
     });
   });
 
@@ -52,16 +58,18 @@ void main() {
       expect(find.byType(ListView), findsNothing);
     });
 
-    testWidgets('an error with nothing retained shows the empty label',
-        (tester) async {
+    testWidgets('an error with nothing retained shows the empty label', (
+      tester,
+    ) async {
       await pumpList(tester);
       streams.recordings.addError(Exception('db'));
       await tester.pump();
       expect(find.text('No recordings yet'), findsOneWidget);
     });
 
-    testWidgets('rows show start, duration, and count in the given order',
-        (tester) async {
+    testWidgets('rows show start, duration, and count in the given order', (
+      tester,
+    ) async {
       await pumpList(tester);
       streams.recordings.add([
         summary('b', DateTime(2026, 11, 29, 1, 0), 3600, 3600),
@@ -71,7 +79,10 @@ void main() {
 
       expect(find.byType(ListTile), findsNWidgets(2));
       final tiles = tester.widgetList<ListTile>(find.byType(ListTile)).toList();
-      expect(tiles.map((t) => t.key), [const ValueKey('b'), const ValueKey('a')]);
+      expect(tiles.map((t) => t.key), [
+        const ValueKey('b'),
+        const ValueKey('a'),
+      ]);
       expect(find.text('2026-11-29 00:03'), findsOneWidget);
       expect(find.text('0:01:30 · 90 samples'), findsOneWidget);
       expect(find.text('1:00:00 · 3600 samples'), findsOneWidget);
@@ -96,12 +107,14 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(streams.watchedQueries.toSet(), {const SeriesQuery.recording('a')});
+      expect(streams.watchedQueries.toSet(), {
+        const SeriesQuery.recording('a'),
+      });
       expect(streams.store.starts + streams.store.stops, 0);
 
-      streams.seriesFor(const SeriesQuery.recording('a')).add(
-        seriesOf([(0, 20), (1, 21)]),
-      );
+      streams
+          .seriesFor(const SeriesQuery.recording('a'))
+          .add(seriesOf([(0, 20), (1, 21)]));
       await tester.pump();
       expect(find.text('No samples yet'), findsNothing);
 
@@ -112,7 +125,9 @@ void main() {
       expect(find.byType(RecordingHistoryScreen), findsOneWidget);
     });
 
-    testWidgets('tile semantics are the title and the subtitle', (tester) async {
+    testWidgets('tile semantics are the title and the subtitle', (
+      tester,
+    ) async {
       final handle = tester.ensureSemantics();
       await pumpList(tester);
       streams.recordings.add([

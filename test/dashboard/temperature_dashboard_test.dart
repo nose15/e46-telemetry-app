@@ -50,7 +50,9 @@ void main() {
     ),
   );
 
-  testWidgets('portrait puts the sign above a full-width chart', (tester) async {
+  testWidgets('portrait puts the sign above a full-width chart', (
+    tester,
+  ) async {
     await pumpDashboard(tester, const Size(400, 800));
     await emit(tester, temperature: 21, series: seriesOf([(0, 21), (1, 22)]));
 
@@ -98,8 +100,9 @@ void main() {
     expect(find.text('21°C'), findsOneWidget);
   });
 
-  testWidgets('the sign is an em dash until the store has a temperature',
-      (tester) async {
+  testWidgets('the sign is an em dash until the store has a temperature', (
+    tester,
+  ) async {
     await pumpDashboard(tester, const Size(400, 800));
     expect(signText(tester).data, '—');
     await emit(tester, temperature: 23);
@@ -109,8 +112,12 @@ void main() {
   testWidgets('a new sample updates the sign and the chart', (tester) async {
     await pumpDashboard(tester, const Size(400, 800));
     await emit(tester, temperature: 21, series: seriesOf([(0, 21)]));
-    List<FlSpot> spots() =>
-        tester.widget<LineChart>(find.byType(LineChart)).data.lineBarsData.single.spots;
+    List<FlSpot> spots() => tester
+        .widget<LineChart>(find.byType(LineChart))
+        .data
+        .lineBarsData
+        .single
+        .spots;
     expect(spots().last.y, 21);
 
     await emit(tester, temperature: 22, series: seriesOf([(0, 21), (1, 22)]));
@@ -130,8 +137,9 @@ void main() {
     expect(signText(tester).style!.color, colors.error);
   });
 
-  testWidgets('a tap starts or stops and is ignored while in flight',
-      (tester) async {
+  testWidgets('a tap starts or stops and is ignored while in flight', (
+    tester,
+  ) async {
     await pumpDashboard(tester, const Size(400, 800));
     await emit(tester, temperature: 21, status: const RecordingStatus.off());
 
@@ -162,8 +170,9 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('the history button pushes the list and keeps the dashboard',
-      (tester) async {
+  testWidgets('the history button pushes the list and keeps the dashboard', (
+    tester,
+  ) async {
     await pumpDashboard(tester, const Size(400, 800));
     await emit(tester, temperature: 21, series: seriesOf([(0, 21)]));
 
@@ -187,8 +196,9 @@ void main() {
     expect(find.text('21°C'), findsOneWidget);
   });
 
-  testWidgets('loading shows a progress indicator, empty shows the label',
-      (tester) async {
+  testWidgets('loading shows a progress indicator, empty shows the label', (
+    tester,
+  ) async {
     await pumpDashboard(tester, const Size(400, 800));
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
@@ -200,8 +210,9 @@ void main() {
   double ms(int second) =>
       t0.add(Duration(seconds: second)).millisecondsSinceEpoch.toDouble();
 
-  testWidgets('the live line holds each value, slopes, and runs to now',
-      (tester) async {
+  testWidgets('the live line holds each value, slopes, and runs to now', (
+    tester,
+  ) async {
     await pumpDashboard(tester, const Size(400, 800));
     await emit(tester, series: seriesOf([(0, 20), (1, 21), (10, 22)]));
 
@@ -225,12 +236,14 @@ void main() {
     expect(bar.dotData.show, isFalse);
   });
 
-  testWidgets('the live chart always spans two minutes and slides back',
-      (tester) async {
+  testWidgets('the live chart always spans two minutes and slides back', (
+    tester,
+  ) async {
     now = t0.add(const Duration(seconds: 300));
     await pumpDashboard(tester, const Size(400, 800));
     await emit(tester, series: seriesOf([(0, 20), (150, 22), (290, 21)]));
-    LineChartData data() => tester.widget<LineChart>(find.byType(LineChart)).data;
+    LineChartData data() =>
+        tester.widget<LineChart>(find.byType(LineChart)).data;
 
     expect(data().maxX, ms(300));
     expect(data().maxX - data().minX, 120000);
@@ -258,11 +271,13 @@ void main() {
     expect(data().maxX, ms(301));
   });
 
-  testWidgets('the live line extends every second without a new sample',
-      (tester) async {
+  testWidgets('the live line extends every second without a new sample', (
+    tester,
+  ) async {
     await pumpDashboard(tester, const Size(400, 800));
     await emit(tester, series: seriesOf([(0, 20)]));
-    LineChartData data() => tester.widget<LineChart>(find.byType(LineChart)).data;
+    LineChartData data() =>
+        tester.widget<LineChart>(find.byType(LineChart)).data;
     expect(data().maxX, ms(20));
 
     for (var second = 21; second <= 25; second++) {

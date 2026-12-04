@@ -27,9 +27,18 @@ void main() {
   });
 
   test('bottom labels use a round step with at most four per window', () {
-    expect(bottomLabelStep(const Duration(seconds: 3)), const Duration(seconds: 1));
-    expect(bottomLabelStep(const Duration(seconds: 30)), const Duration(seconds: 10));
-    expect(bottomLabelStep(const Duration(minutes: 8)), const Duration(minutes: 2));
+    expect(
+      bottomLabelStep(const Duration(seconds: 3)),
+      const Duration(seconds: 1),
+    );
+    expect(
+      bottomLabelStep(const Duration(seconds: 30)),
+      const Duration(seconds: 10),
+    );
+    expect(
+      bottomLabelStep(const Duration(minutes: 8)),
+      const Duration(minutes: 2),
+    );
     expect(bottomLabelStep(const Duration(hours: 6)), const Duration(hours: 2));
   });
 
@@ -49,7 +58,11 @@ void main() {
 
   test('a downsampled series breaks only on gapBefore', () {
     final spots = TemperatureChart.spotsFor(
-      seriesOf([(0, 20), (60, 21), (120, 22)], downsampled: true, gapsBefore: {120}),
+      seriesOf(
+        [(0, 20), (60, 21), (120, 22)],
+        downsampled: true,
+        gapsBefore: {120},
+      ),
     );
     expect(spots.where((s) => s.isNull()), hasLength(1));
     expect(spots[2].isNull(), isTrue);

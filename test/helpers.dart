@@ -8,7 +8,6 @@ import 'package:mobile_app/store/recording_status.dart';
 import 'package:mobile_app/store/series.dart';
 import 'package:mobile_app/store/temperature_store.dart';
 
-/// Records start and stop calls; each call completes when the test says so.
 class FakeStore implements TemperatureStore {
   int starts = 0;
   int stops = 0;
@@ -30,7 +29,6 @@ class FakeStore implements TemperatureStore {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-/// Stream controllers behind every store provider a screen can watch.
 class FakeStoreStreams {
   final store = FakeStore();
   final temperature = StreamController<int?>.broadcast();
