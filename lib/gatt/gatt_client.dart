@@ -1,7 +1,11 @@
 import 'dart:async';
+import 'dart:developer' show Timeline;
+import 'dart:io' show Platform;
 
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 
+import '../diag/latency_diag.dart';
+import '../diag/latency_recorder.dart';
 import 'gatt_config.dart';
 import 'item.dart';
 
@@ -34,6 +38,11 @@ class GattClient {
       await device.connectionState.firstWhere(
         (state) => state == BluetoothConnectionState.connected,
       );
+      if (kLatencyDiag && Platform.isAndroid) {
+        await device.requestConnectionPriority(
+          connectionPriorityRequest: ConnectionPriority.high,
+        );
+      }
 
       final characteristic = await _findCharacteristic(device);
       if (characteristic == null) {
@@ -103,9 +112,47 @@ class GattClient {
   }
 
   void _onBytes(List<int> bytes) {
+    if (kLatencyDiag) {
+      _onDiagnosticBytes(bytes);
+      return;
+    }
     final receivedAt = DateTime.now();
     try {
       _controller.add(Item.parse(bytes, receivedAt: receivedAt));
+    } catch (error, stackTrace) {
+      _controller.addError(error, stackTrace);
+    }
+  }
+
+  void _onDiagnosticBytes(List<int> bytes) {
+    final receivedUs = Timeline.now;
+    if (bytes.length != diagNotificationLength) {
+      _controller.addError(
+        FormatException('expected 8 bytes, got ${bytes.length}'),
+      );
+      return;
+    }
+    final n = bytes[0] | (bytes[1] << 8);
+    final repliedUs = Timeline.now;
+    final characteristic = _characteristic;
+    if (characteristic != null) {
+      unawaited(
+        characteristic
+            .write([bytes[0], bytes[1]], withoutResponse: true)
+            .catchError((Object _) {}),
+      );
+    }
+    try {
+      final item = Item.parseDiagnostic(bytes, receivedAt: DateTime.now());
+      LatencyRecorder.instance.add(
+        n: n,
+        seq: bytes[2] | (bytes[3] << 8),
+        temperatureC: item.temperatureC,
+        intervalUnits: bytes[5] | (bytes[6] << 8),
+        receivedUs: receivedUs,
+        repliedUs: repliedUs,
+      );
+      _controller.add(item);
     } catch (error, stackTrace) {
       _controller.addError(error, stackTrace);
     }

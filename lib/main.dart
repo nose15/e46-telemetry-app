@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'dashboard/temperature_dashboard.dart';
+import 'diag/latency_diag.dart';
+import 'diag/latency_status_bar.dart';
 import 'gatt/providers.dart';
 import 'store/providers.dart';
 
@@ -17,8 +19,18 @@ class MainApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(temperatureStoreProvider);
     ref.watch(gattConnectorProvider);
-    return const MaterialApp(
-      home: Scaffold(body: TemperatureDashboard()),
-    );
+    if (kLatencyDiag) {
+      return const MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              LatencyStatusBar(),
+              Expanded(child: TemperatureDashboard()),
+            ],
+          ),
+        ),
+      );
+    }
+    return const MaterialApp(home: Scaffold(body: TemperatureDashboard()));
   }
 }
